@@ -61,3 +61,34 @@ STOP : 3/3 sauvegardes OK (production)
 Code de sortie : 1
 
 ```
+## Partie 2 · Reprise de notre fonctionnalité
+
+- Version figée `livraison-matin` : [voir le commit du matin](https://github.com/Sofiane1337/sauvegardes-equipe/commit/91ee0d90315df2f28643c715431842a4ba8e8c39). SHA : `91ee0d90315df2f28643c715431842a4ba8e8c39`.
+- Branche `incident`, créée depuis `livraison-matin` : [voir la branche incident](https://github.com/Sofiane1337/sauvegardes-equipe/tree/incident).
+
+### Q4 · Hypothèse et reproduction
+
+Nous vérifions si le rapport de garde a retenu un essai réussi en recette pour la même sauvegarde. Pour le vérifier, nous comparons les deux lignes du ticket et rejouons le contrôle du matin sur l’environnement production.
+
+cat journaux/restaurations-ticket.tsv
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-ticket.tsv
+echo "Code de sortie : $?"
+
+### Q5 · Changement repris
+
+Nous sommes repartis du commit du matin 91ee0d9. Le contrôle filtrait déjà les essais de restauration par environnement et par identifiant. Sofiane a ajouté deux tests automatiques : le ticket donne STOP malgré le succès en recette, et le témoin sain donne GO. Commit des tests : SHA_DE_TON_COMMIT.
+
+### Q6 · Décision pour l’équipe de garde
+
+Décision transmise à l’équipe de garde : STOP pour la restauration d’Inscriptions en production. Sur le ticket, le contrôle renvoie STOP (code 1). Pour la sauvegarde INS-20261209-001, l’essai de 03:00 en production a échoué. L’essai réussi à 03:25 concerne la recette. Sur le journal témoin, l’essai de 03:00 en production a réussi pour ce même identifiant : le contrôle renvoie GO (code 0).
+
+État à la remise. Nous avons vérifié les verdicts du contrôle. Saïd a testé séparément l’affichage du rapport avec un exemple GO et un exemple STOP. Il reste à intégrer sa fonction sur la branche incident, puis à rejouer les deux journaux pour vérifier la sortie de la version réunie.
+
+## Vérification finale
+
+- [ ] Notre dépôt GitHub et ses branches s’ouvrent sans connexion.
+- [ ] LIVRABLE.md est sur main avec les deux parties et les six réponses.
+- [ ] Les SHA, la pull request et les résultats cités sont consultables.
+- [ ] La branche du matin pointe toujours sur le SHA figé à 11 h 50.
+- [ ] Le dépôt contient seulement des données fictives et des preuves du TP.
+- [ ] J’ai envoyé le lien avant 12 h 50 et conservé la référence du formulaire.
