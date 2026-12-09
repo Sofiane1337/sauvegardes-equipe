@@ -2,23 +2,62 @@
 
 - Dépôt GitHub public : https://github.com/Sofiane1337/sauvegardes-equipe
 - Participant 1 · Nom : Mahmoudi · Prénom : Sofiane · Compte GitHub : Sofiane1337
-- Participant 2 · Nom : Kheirddine · Prénom : Saïd · Compte GitHub : À COMPLÉTER
+- Participant 2 · Nom : Kheirddine · Prénom : Saïd · Compte GitHub : said-37100
 
 ## Partie 1 · Version figée à 11 h 50
 
 ### Q1 · Travail avec l’IA
 
-- Consigne donnée et contrainte à préserver
-- Proposition retenue ou corrigée, test exécuté et résultat observé
+Sofiane Mahmoudi — J’ai demandé à l’IA de m’aider à ajouter le contrôle de restauration d’Inscriptions en gardant la commande à trois arguments utilisée pour Portail et Connexion. J’ai retenu la comparaison de l’identifiant exact de la sauvegarde. Pour la vérifier, j’ai lancé le contrôle avec restaurations-absentes.tsv. Le fichier contient un OK pour la sauvegarde du 8 décembre, alors que celle à contrôler date du 9. J’ai obtenu STOP avec le code 1. Les tests historiques ont aussi réussi.
 
 ### Q2 · Commits et pull request
 
-- Pour chaque membre : identifiant GitHub, SHA personnel, changement précis dans le diff et raison de ce découpage
-- Lien de notre pull request
-- Retour reçu ou contrôle réellement rejoué en revue
+- **Sofiane Mahmoudi (`Sofiane1337`) — `7862966`.** J’ai ajouté Inscriptions à l’inventaire et modifié le script pour vérifier la restauration de cette sauvegarde. J’ai regroupé ces changements dans un commit pour que l’ajout du service et son contrôle puissent être relus ensemble.
+- **Saïd Kheirddine — `44e3f6c` et `526332d`.** Le premier commit ajoute les trois scénarios de test et vérifie le verdict et le code de sortie. Le second renomme la variable `sortie` en `rapport`.
+- **Pull request** : https://github.com/Sofiane1337/sauvegardes-equipe/pull/1
 
 ### Q3 · Décision de livraison
 
-- SHA du code testé avant la rédaction de cette réponse
-- Commandes, journaux, verdicts et codes de sortie
-- Décision GO ou STOP et preuve éventuellement manquante
+Prochaine vérification proposée par Sofiane — Je testerais deux restaurations du même identifiant, avec un échec puis une réussite, pour vérifier que le script retient bien l’essai le plus récent.
+
+Décision de Sofiane : GO pour livrer cette version du contrôle. Les trois sauvegardes ont réussi. Le script affiche GO quand la restauration de la bonne sauvegarde a réussi. Il affiche STOP quand la preuve concerne la veille ou quand la restauration a échoué. Les trois résultats correspondent à ce que j’attendais.
+Version testée : `a23ce8bd759d4b51dbeac666347da6a639ede77f`
+
+```text
+bash tests/test-controle.sh
+OK : les deux sauvegardes attendues sont présentes.
+OK : un service absent déclenche STOP.
+OK : le dernier échec du service déclenche STOP.
+Code de sortie : 0
+
+bash tests/test-inscriptions.sh
+OK : ok donne GO avec le code 0
+OK : absentes donne STOP avec le code 1
+OK : echec donne STOP avec le code 1
+Code de sortie : 0
+
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-ok.tsv
+portail : OK (00:50)
+connexion : OK (01:07)
+inscriptions : OK (01:15)
+Restauration inscriptions : OK (INS-20261209-001)
+GO : 3/3 sauvegardes OK (production)
+Code de sortie : 0
+
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-absentes.tsv
+portail : OK (00:50)
+connexion : OK (01:07)
+inscriptions : OK (01:15)
+Restauration inscriptions : preuve absente (INS-20261209-001)
+STOP : 3/3 sauvegardes OK (production)
+Code de sortie : 1
+
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-echec.tsv
+portail : OK (00:50)
+connexion : OK (01:07)
+inscriptions : OK (01:15)
+Restauration inscriptions : ECHEC (INS-20261209-001)
+STOP : 3/3 sauvegardes OK (production)
+Code de sortie : 1
+
+```
