@@ -23,3 +23,5 @@ tester() {
 tester ok GO 0
 tester absentes STOP 1
 tester echec STOP 1
+tester ticket STOP 1
+tester temoin GO 0
