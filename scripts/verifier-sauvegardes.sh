@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 set -u
 
-if [[ $# -ne 3 ]]; then
-    printf 'Usage : bash %s INVENTAIRE JOURNAL ENVIRONNEMENT\n' "$0" >&2
+if [[ $# -lt 3 || $# -gt 4 ]]; then
+    echo "Usage : bash $0 INVENTAIRE JOURNAL ENVIRONNEMENT [RESTAURATIONS]" >&2
     exit 2
 fi
 
 inventaire=$1
 journal=$2
 environnement=$3
-if [[ ! -r "$inventaire" || ! -r "$journal" ]]; then
-    printf 'Inventaire ou journal illisible.\n' >&2
-    exit 2
+fichiers=("$inventaire" "$journal")
+
+if [[ $# -eq 4 ]]; then
+    fichiers+=("$4")
 fi
+
+for fichier in "${fichiers[@]}"; do
+    if [[ ! -f "$fichier" || ! -r "$fichier" ]]; then
+        echo "Fichier illisible : $fichier" >&2
+        exit 2
+    fi
+done
 
 awk -F '\t' -v environnement="$environnement" '
     FILENAME == ARGV[1] {
@@ -23,10 +31,21 @@ awk -F '\t' -v environnement="$environnement" '
         next
     }
 
-    $3 in attendu && $2 == environnement {
-        if (!($3 in heure) || $1 >= heure[$3]) {
-            heure[$3] = $1
-            statut[$3] = $4
+    FILENAME == ARGV[2] {
+        if ($2 == environnement && ($3 in attendu)) {
+            if (!($3 in heure) || $1 >= heure[$3]) {
+                heure[$3] = $1
+                statut[$3] = $4
+                identifiant[$3] = $5
+            }
+        }
+        next
+    }
+
+    $2 == environnement && $3 == "inscriptions" {
+        if ($4 != "" && $4 == identifiant["inscriptions"] && $1 >= heure_essai) {
+            heure_essai = $1
+            resultat_essai = $5
         }
     }
 
@@ -35,6 +54,7 @@ awk -F '\t' -v environnement="$environnement" '
             print "Inventaire vide." > "/dev/stderr"
             exit 2
         }
+
         for (i = 1; i <= nombre; i++) {
             service = ordre[i]
             if (service in statut) {
@@ -46,8 +66,22 @@ awk -F '\t' -v environnement="$environnement" '
                 printf "%s : ABSENT\n", service
             }
         }
+
+        livraison_ok = (succes == nombre)
+        if ("inscriptions" in attendu) {
+            id = identifiant["inscriptions"]
+            if (resultat_essai == "") {
+                printf "Restauration inscriptions : preuve absente (%s)\n", id
+            } else {
+                printf "Restauration inscriptions : %s (%s)\n", resultat_essai, id
+            }
+            if (resultat_essai != "OK") {
+                livraison_ok = 0
+            }
+        }
+
         printf "%s : %d/%d sauvegardes OK (%s)\n",
-            succes == nombre ? "GO" : "STOP", succes, nombre, environnement
-        exit (succes == nombre ? 0 : 1)
+            livraison_ok ? "GO" : "STOP", succes, nombre, environnement
+        exit (livraison_ok ? 0 : 1)
     }
-' "$inventaire" "$journal"
+' "${fichiers[@]}"
